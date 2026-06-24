@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minecraft Bros. — 50-Level Platformer</title>
+<meta name="description" content="A free Minecraft-skinned Super Mario Bros. platformer with 50 levels. Play Steve, dodge creepers, collect emeralds, reach the End portal.">
+<meta name="theme-color" content="#5fa052">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MC Bros.">
+<!-- Social preview -->
+<meta property="og:title" content="Minecraft Bros. — 50-Level Platformer">
+<meta property="og:description" content="Play Steve through 50 levels of blocky platforming. Free, runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icon-512.png">
+<style>
+  :root {
+    --sky: #5c94fc; --sky2: #a9d2ff; --grass: #5fa052; --grass-d: #2e5e26;
+    --dirt: #7c5836; --dark: #1f2d18; --gold: #ffe66d; --emerald: #33d17a;
+    --ink: #14210d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    color: #fff; background: #11151b; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .pixel { font-family: "Courier New", monospace; letter-spacing: 1px; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---- Hero ---- */
+  .hero {
+    position: relative; min-height: 100svh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; overflow: hidden;
+    padding: 24px 18px 90px;
+    background: linear-gradient(180deg, var(--sky) 0%, var(--sky2) 62%, #cde7c4 62%, #bfe3b3 100%);
+  }
+  /* pixel clouds */
+  .cloud { position: absolute; background: rgba(255,255,255,.9); border-radius: 4px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.05)); }
+  .c1 { width: 120px; height: 34px; top: 12%; left: 8%; box-shadow: 28px -16px 0 0 #fff, 60px 0 0 0 #fff; }
+  .c2 { width: 90px; height: 28px; top: 24%; right: 12%; box-shadow: 22px -12px 0 0 #fff, 46px 0 0 0 #fff; }
+  .c3 { width: 70px; height: 22px; top: 40%; left: 22%; box-shadow: 18px -10px 0 0 #fff; opacity:.8; }
+  /* ground strip */
+  .ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 38%;
+    background:
+      repeating-linear-gradient(90deg, var(--dirt) 0 48px, #74502f 48px 96px);
+    border-top: 10px solid var(--grass);
+    box-shadow: inset 0 10px 0 0 var(--grass-d);
+  }
+  .ground::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px;
+    background: repeating-linear-gradient(90deg, var(--grass) 0 48px, #56924b 48px 96px);
+  }
+
+  .logo {
+    position: relative; z-index: 2; display: inline-block; padding: 14px 26px;
+    background: var(--grass); border: 6px solid var(--grass-d);
+    box-shadow: 0 10px 0 rgba(0,0,0,.25), inset 0 -10px 0 rgba(0,0,0,.18);
+    transform: rotate(-1.2deg);
+  }
+  .logo h1 {
+    font-family: "Courier New", monospace; font-weight: 900; line-height: 1;
+    font-size: clamp(34px, 9vw, 78px); text-transform: uppercase;
+    text-shadow: 4px 4px 0 var(--ink), 7px 7px 0 rgba(0,0,0,.25);
+  }
+  .tagline {
+    position: relative; z-index: 2; margin-top: 22px; font-size: clamp(15px, 3.6vw, 22px);
+    font-weight: bold; color: var(--ink); background: var(--gold);
+    display: inline-block; padding: 8px 18px; border: 4px solid #b89a2e;
+    box-shadow: 0 6px 0 rgba(0,0,0,.2); transform: rotate(.6deg);
+  }
+  .steve { position: relative; z-index: 2; margin-top: 28px; image-rendering: pixelated; }
+
+  .cta-row { position: relative; z-index: 3; margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    font-family: "Courier New", monospace; font-weight: 900; font-size: clamp(16px, 4vw, 22px);
+    text-transform: uppercase; letter-spacing: 1px; cursor: pointer; user-select: none;
+    padding: 16px 30px; border: 5px solid; transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(4px); }
+  .btn-play { background: var(--grass); border-color: var(--grass-d); color: #fff;
+    box-shadow: 0 7px 0 var(--grass-d), 0 7px 14px rgba(0,0,0,.3); }
+  .btn-play:active { box-shadow: 0 3px 0 var(--grass-d); }
+  .btn-install { background: #3a5a8c; border-color: #23365a; color: #fff;
+    box-shadow: 0 7px 0 #23365a, 0 7px 14px rgba(0,0,0,.3); }
+  .btn-install:active { box-shadow: 0 3px 0 #23365a; }
+
+  .scroll-hint { position: absolute; bottom: 14px; left: 0; right: 0; z-index: 3;
+    text-align: center; color: var(--ink); font-weight: bold; font-size: 13px; animation: bob 1.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+  /* ---- Sections ---- */
+  section { padding: 64px 20px; }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  h2 { font-family: "Courier New", monospace; font-size: clamp(24px, 6vw, 40px); text-transform: uppercase;
+       text-align: center; margin-bottom: 38px; text-shadow: 3px 3px 0 rgba(0,0,0,.4); }
+
+  .features { background: #1a2230; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .card {
+    background: #232d3e; border: 3px solid #36435c; border-radius: 10px; padding: 22px;
+    box-shadow: 0 6px 0 #131a26; transition: transform .12s;
+  }
+  .card:hover { transform: translateY(-4px); }
+  .card .ico { font-size: 34px; margin-bottom: 10px; }
+  .card h3 { font-family: "Courier New", monospace; font-size: 19px; margin-bottom: 6px; color: var(--emerald); }
+  .card p { color: #c3cdda; font-size: 15px; }
+
+  /* controls */
+  .controls { background: #141b12; }
+  .ctrl-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-width: 760px; margin: 0 auto; }
+  .ctrl { display: flex; align-items: center; gap: 14px; background: #1f2a18; border: 2px solid #38502a; border-radius: 8px; padding: 14px 16px; }
+  .key { font-family: "Courier New", monospace; font-weight: 900; background: #2f4220; border: 2px solid #5a7d3b;
+    border-bottom-width: 5px; border-radius: 6px; padding: 6px 12px; min-width: 56px; text-align: center; white-space: nowrap; }
+  .ctrl span.lbl { color: #d6e3c8; }
+  .note { text-align: center; margin-top: 26px; color: #9fb98a; font-size: 14px; }
+
+  /* worlds */
+  .worlds { background: #1a2230; }
+  .world-strip { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 720px; margin: 0 auto; }
+  .world { font-family: "Courier New", monospace; font-weight: bold; font-size: 13px;
+    background: var(--grass); color: #10240b; padding: 8px 12px; border: 2px solid var(--grass-d); border-radius: 6px; }
+  .world.hard { background: #caa23a; border-color: #8a6e1a; }
+  .world.boss { background: #b65cff; border-color: #6a2f9a; color: #fff; }
+
+  footer { background: #0d1117; text-align: center; padding: 34px 20px; color: #7e8aa0; }
+  footer p { color: #8b97a8; font-size: 13px; margin: 4px 0; }
+  .footer-play { display: inline-block; margin-top: 14px; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #232d3e; border: 2px solid #36435c; color: #fff; padding: 12px 18px; border-radius: 8px;
+    font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; max-width: 90vw; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <div class="ground"></div>
+
+    <div class="logo"><h1>Minecraft<br>Bros.</h1></div>
+    <div class="tagline">★ Super Adventure · 50 Levels ★</div>
+
+    <!-- Steve, drawn with CSS blocks -->
+    <svg class="steve" width="84" height="116" viewBox="0 0 21 29" aria-label="Steve">
+      <rect x="2" y="0" width="17" height="12" fill="#c98a54"/>
+      <rect x="2" y="0" width="17" height="4" fill="#3a2a18"/>
+      <rect x="2" y="0" width="4" height="9" fill="#3a2a18"/>
+      <rect x="12" y="4" width="3" height="4" fill="#fff"/><rect x="13" y="4" width="2" height="4" fill="#2a4ad0"/>
+      <rect x="6" y="4" width="3" height="4" fill="#fff"/><rect x="7" y="4" width="2" height="4" fill="#2a4ad0"/>
+      <rect x="1" y="11" width="19" height="11" fill="#1ca3a3"/>
+      <rect x="1" y="11" width="19" height="3" fill="#157a7a"/>
+      <rect x="-1" y="12" width="3" height="8" fill="#c98a54"/><rect x="19" y="12" width="3" height="8" fill="#c98a54"/>
+      <rect x="2" y="21" width="7" height="8" fill="#3a4a8c"/><rect x="12" y="21" width="7" height="8" fill="#3a4a8c"/>
+    </svg>
+
+    <div class="cta-row">
+      <a class="btn btn-play" href="play.html">▶ Play Now</a>
+      <button class="btn btn-install" id="installBtn" hidden>⤓ Install App</button>
+    </div>
+    <div class="scroll-hint">▼ scroll for details ▼</div>
+  </header>
+
+  <section class="features">
+    <div class="wrap">
+      <h2>The Adventure</h2>
+      <div class="grid">
+        <div class="card"><div class="ico">🟩</div><h3>Play as Steve</h3><p>Run, sprint and variable-jump through blocky worlds built from grass, dirt, stone, cobblestone and obsidian.</p></div>
+        <div class="card"><div class="ico">💥</div><h3>Mobs to Stomp</h3><p>Creepers, zombies and arrow-firing skeletons stand in your way. Stomp them or shoot them with a bow.</p></div>
+        <div class="card"><div class="ico">💚</div><h3>Collect Emeralds</h3><p>Grab emeralds and bust open <span class="pixel">?</span> blocks. Every 100 emeralds earns an extra life.</p></div>
+        <div class="card"><div class="ico">🍎</div><h3>Power-Ups</h3><p>Golden Apples make you tougher and let you smash planks; the Bow lets you fire arrows at mobs.</p></div>
+        <div class="card"><div class="ico">🌀</div><h3>Reach the End</h3><p>Every level ends at a swirling End portal. Mind the lava pits and bottomless gaps on the way.</p></div>
+        <div class="card"><div class="ico">🏆</div><h3>50 Levels</h3><p>Difficulty ramps from gentle to brutal. Your progress is saved automatically — pick up where you left off.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="wrap">
+      <h2>Controls</h2>
+      <div class="ctrl-grid">
+        <div class="ctrl"><span class="key">← →</span><span class="lbl">Move (or A / D)</span></div>
+        <div class="ctrl"><span class="key">Space</span><span class="lbl">Jump (or ↑ / W)</span></div>
+        <div class="ctrl"><span class="key">Shift</span><span class="lbl">Sprint</span></div>
+        <div class="ctrl"><span class="key">X</span><span class="lbl">Shoot bow</span></div>
+        <div class="ctrl"><span class="key">Esc</span><span class="lbl">Level select</span></div>
+        <div class="ctrl"><span class="key">Tap</span><span class="lbl">On-screen buttons (mobile)</span></div>
+      </div>
+      <p class="note">📱 On phones &amp; tablets, on-screen D-pad and jump buttons appear automatically.</p>
+    </div>
+  </section>
+
+  <section class="worlds">
+    <div class="wrap">
+      <h2>10 Worlds</h2>
+      <div class="world-strip" id="worlds"></div>
+      <p class="note">5 levels per world · the deeper you go, the more lava, gaps and mobs you'll face.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="pixel" style="color:#5fa052;font-size:18px;">▣ MINECRAFT BROS. ▣</p>
+    <p>A fan-made, offline-capable web game. Not affiliated with Mojang or Nintendo.</p>
+    <p>Runs entirely in your browser — nothing is uploaded.</p>
+    <a class="btn btn-play footer-play" href="play.html">▶ Start Playing</a>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // build world chips
+  (function () {
+    const el = document.getElementById("worlds");
+    for (let w = 1; w <= 10; w++) {
+      const d = document.createElement("div");
+      d.className = "world" + (w >= 8 ? " boss" : w >= 5 ? " hard" : "");
+      d.textContent = "World " + w;
+      el.appendChild(d);
+    }
+  })();
+
+  // toast helper
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  // PWA install
+  let deferredPrompt = null;
+  const installBtn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault(); deferredPrompt = e; installBtn.hidden = false;
+  });
+  installBtn.addEventListener("click", async () => {
+    if (!deferredPrompt) { toast("On iPhone: tap Share → Add to Home Screen."); return; }
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") installBtn.hidden = true;
+    deferredPrompt = null;
+  });
+  window.addEventListener("appinstalled", () => { installBtn.hidden = true; toast("Installed! Launch it from your home screen."); });
+
+  // iOS gets a manual install hint button
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (isIOS && !standalone) installBtn.hidden = false;
+
+  // register service worker (works when served over http/https)
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+</script>
+</body>
+</html>
